@@ -1,4 +1,5 @@
-import datetime, json
+import json
+from datetime import datetime
 from flask import (Flask, g, render_template, flash, redirect, url_for, request)
 from flask_bcrypt import check_password_hash
 from flask_login import (LoginManager, login_user, logout_user, login_required, current_user)
@@ -76,7 +77,8 @@ def logout():
 @login_required
 def main(user_id):
 	todo = models.Todo.select().where(models.Todo.userid == user_id)
-	return render_template('home.html', todo=todo)
+	notes = models.Note.select().where(models.Note.user == user_id).order_by(models.Note.created_at.desc())
+	return render_template('home.html', todo=todo, notes=notes)
 
 @app.route('/<int:user_id>/new_task', methods=('GET', 'POST'))
 @login_required
@@ -89,7 +91,7 @@ def newTask(user_id):
 				title = form.title.data,
 				content = form.content.data,
 				priority = form.priority.data,
-				date = form.date.data,
+				date = datetime.now(),
 				userid = user_id,
 				is_done = False
 				)
@@ -136,6 +138,57 @@ def check_task():
 	print(models.Todo.get(models.Todo.id == data).is_done)
 	itemUpdate.execute()
 	return json.dumps({'status': 'OK'})
+
+@app.route('/new_note', methods=('GET', 'POST'))
+@login_required
+def new_note():
+    form = forms.NoteForm()
+    if form.validate_on_submit():
+        models.Note.create(
+            user=current_user.id,
+            title=form.title.data,
+            content=form.content.data
+        )
+        flash("Note added!", "success")
+        return redirect(url_for('main', user_id=current_user.id))
+    return render_template('new_note.html', form=form)
+
+@app.route('/<int:user_id>/note/<int:note_id>/edit_note', methods=['GET', 'POST'])
+@login_required
+def edit_note(user_id, note_id):
+    note = models.Note.select().where(
+        (models.Note.id == note_id) & (models.Note.user == user_id)
+    ).first()
+
+    if not note:
+        flash("Note not found or unauthorized.", "error")
+        return redirect(url_for('main', user_id=user_id))
+
+    form = forms.NoteForm(obj=note)
+    if form.validate_on_submit():
+        note.title = form.title.data
+        note.content = form.content.data
+        note.save()
+        flash("Note updated!", "success")
+        return redirect(url_for('main', user_id=user_id))
+
+    return render_template('edit_note.html', form=form)
+
+
+@app.route('/<int:user_id>/note/<int:note_id>/delete_note')
+@login_required
+def delete_note(user_id, note_id):
+    note = models.Note.select().where(
+        (models.Note.id == note_id) & (models.Note.user == user_id)
+    ).first()
+
+    if note:
+        note.delete_instance()
+        flash("Note deleted.", "success")
+    else:
+        flash("Note not found or unauthorized.", "error")
+    return redirect(url_for('main', user_id=user_id))
+
 
 @app.route('/<int:user_id>/<int:task_id>/delete')
 @login_required

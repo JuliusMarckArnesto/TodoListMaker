@@ -48,10 +48,19 @@ class Todo(Model):
 				userid = userid,
 				is_done = is_done
 			)
+# Assuming you're using the same database instance
+class Note(Model):
+    user = ForeignKeyField(User, related_name='notes')
+    title = CharField()
+    content = TextField()
+    created_at = DateTimeField(default=datetime.datetime.now)
+
+    class Meta:
+        database = db
 
 def initialize():
 	db.connect()
-	db.create_tables([User, Todo], safe=True)
+	db.create_tables([User, Todo, Note], safe=True)
 	db.close()
 
 

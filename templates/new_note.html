@@ -1,0 +1,20 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="container">
+    <h3 class="center-align">New Note</h3>
+    <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="input-field">
+            {{ form.title.label }}
+            {{ form.title(class="validate") }}
+        </div>
+        <div class="input-field">
+            {{ form.content.label }}
+            {{ form.content(class="materialize-textarea") }}
+        </div>
+        <button type="submit" class="btn blue">Add Note</button>
+        <a href="{{ url_for('main', user_id=current_user.id) }}" class="btn grey">Cancel</a>
+    </form>
+</div>
+{% endblock %}

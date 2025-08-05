@@ -63,3 +63,7 @@ class TaskForm(Form):
 	content = TextAreaField('content')
 	priority = SelectField('priority', choices=[('', 'Priority'), ('low','low'), ('medium', 'medium'), ('high','high')], default='Priority')
 	date = DateField('Pick a Date')
+      
+class NoteForm(Form):
+    title = StringField('Title', validators=[DataRequired()])
+    content = TextAreaField('Content', validators=[DataRequired()])

@@ -29,6 +29,8 @@
 
 	<div class="row center-align">
 		<a class="waves-effect waves-light btn z-depth-5 blue" href="{{ url_for('newTask', user_id = current_user.id) }}"><i class="material-icons right">add</i>Add New Task</a>
+		<a href="{{ url_for('new_note') }}" class="btn">📝 Notes</a>
+
 	</div>
 
 	{% if todo %}
@@ -55,7 +57,7 @@
 		      	</div>
 
 		      	<div class="col s2">
-	      			<a href="{{ url_for('del_task', user_id = current_user.id, task_id = i.id) }}" class="waves-effect waves-light btn blue">Delete</a>
+	      			<a href="{{ url_for('del_task', user_id = current_user.id, task_id = i.id) }}" class="waves-effect waves-light btn">Delete</a>
 	      		</div>
 			  </div>
 
@@ -67,6 +69,33 @@
 				There is no task left. Please, add new task.
 			</blockquote>
 	{% endif %}
+
+	<div class="row">
+    <div class="col s12 center-align"><h4>Notes</h4></div>
+</div>
+
+{% if notes %}
+    <ul class="collection">
+		
+        {% for note in notes %}
+            <li class="collection-item">
+				<strong class="flow-text">{{ note.title }}</strong>
+                <p>{{ note.content }}</p>
+                <small class="grey-text">Created on {{ note.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+
+				<div class="col s4 right-align">
+                        <a href="{{ url_for('edit_note', note_id=note.id, user_id=current_user.id) }}" class="waves-effect waves-light btn blue">Edit</a>
+                        <a href="{{ url_for('delete_note', note_id=note.id, user_id=current_user.id) }}" class="waves-effect waves-light btn">Delete</a>
+                    </div>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <blockquote class="flow-text">
+        No notes found. Add some personal thoughts or reminders.
+    </blockquote>
+{% endif %}
+
 </div>
 
 
